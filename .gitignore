@@ -76,3 +76,4 @@ build/
 # Lockfiles are not tracked for packages
 pubspec.lock
 example/pubspec.lock
+**/ios/Flutter/ephemeral/
