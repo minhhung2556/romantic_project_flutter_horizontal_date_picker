@@ -1,85 +1,94 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_horizontal_date_picker/flutter_horizontal_date_picker.dart';
+import 'package:material_ui/material_ui.dart';
 
-void main() => runApp(MyApp());
+void main() => runApp(const MyApp());
 
-class MyApp extends StatefulWidget {
-  @override
-  _MyAppState createState() => _MyAppState();
-}
-
-const int _kSampleItemCountDay = 40;
-const int _kSampleItemCountHour = 40;
-const int _kSampleItemCountMinute = 50;
-const int _kSampleItemCountSecond = 60;
-
-const Duration _kSampleDurationToEndDay = Duration(days: 40);
-const Duration _kSampleDurationToEndHour = Duration(hours: 30);
-const Duration _kSampleDurationToEndMinute = Duration(minutes: 100);
-const Duration _kSampleDurationToEndSecond = Duration(seconds: 120);
-
-class _MyAppState extends State<MyApp> {
-  DateTime? selected0;
-  DateTime? selected1;
-  DateTime? selected2;
-  DateTime? selected3;
-
-  bool use000000 = false;
-  DateTime get _now => use000000 ? DateTime.now().to000000 : DateTime.now();
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    if (selected0 == null) {
-      selected0 = _now.add(Duration(days: 5));
-    }
     return MaterialApp(
       title: 'Example',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      home: Scaffold(
-        appBar: AppBar(
-          title: Text('Flutter Horizontal Date Picker'),
-        ),
-        body: SingleChildScrollView(
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text('Skip current HH:mm:ss'),
-                  Checkbox(
-                    value: use000000,
-                    onChanged: (value) {
-                      setState(() {
-                        use000000 = value ?? false;
-                      });
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
+      theme: ThemeData(colorSchemeSeed: Colors.blue),
+      home: const ExamplePage(),
+    );
+  }
+}
+
+class ExamplePage extends StatefulWidget {
+  const ExamplePage({super.key});
+
+  @override
+  State<ExamplePage> createState() => _ExamplePageState();
+}
+
+class _Sample {
+  const _Sample(this.name, this.duration, this.itemCount);
+
+  final String name;
+  final Duration duration;
+  final int itemCount;
+}
+
+const _samples = [
+  _Sample('Days', Duration(days: 40), 40),
+  _Sample('Hours', Duration(hours: 30), 40),
+  _Sample('Minutes', Duration(minutes: 100), 50),
+  _Sample('Seconds', Duration(seconds: 120), 60),
+];
+
+class _ExamplePageState extends State<ExamplePage> {
+  late final List<DateTime?> _selected = List.filled(_samples.length, null);
+  bool _skipTime = false;
+
+  DateTime get _now => _skipTime ? DateTime.now().to000000 : DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _selected[0] = _now.add(const Duration(days: 5));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final begin = _now;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Flutter Horizontal Date Picker')),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('Skip current HH:mm:ss'),
+                Checkbox(
+                  value: _skipTime,
+                  onChanged: (value) =>
+                      setState(() => _skipTime = value ?? false),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            for (var i = 0; i < _samples.length; i++) ...[
               FittedBox(
                 child: Text(
-                  "Days:\n$_now to ${_now.add(_kSampleDurationToEndDay)}\n$_kSampleItemCountDay items",
+                  '${_samples[i].name}:\n'
+                  '$begin to ${begin.add(_samples[i].duration)}\n'
+                  '${_samples[i].itemCount} items',
                   textAlign: TextAlign.center,
                 ),
               ),
               HorizontalDatePicker(
-                needFocus: true,
-                begin: _now,
-                end: _now.add(_kSampleDurationToEndDay),
-                selected: selected0,
-                onSelected: (item) {
-                  setState(() {
-                    selected0 = item;
-                  });
-                },
+                begin: begin,
+                end: begin.add(_samples[i].duration),
+                selected: _selected[i],
+                onSelected: (item) => setState(() => _selected[i] = item),
                 itemBuilder: (DateTime itemValue, DateTime? selected) {
-                  var isSelected =
+                  final isSelected =
                       selected?.difference(itemValue).inMilliseconds == 0;
                   return Text(
-                    itemValue.formatted(pattern: "EEE\ndd/MM\nHH:mm:ss"),
+                    itemValue.formatted(pattern: 'EEE\ndd/MM\nHH:mm:ss'),
                     style: TextStyle(
                       color: isSelected ? Colors.white : Colors.black54,
                       fontSize: 12,
@@ -87,110 +96,12 @@ class _MyAppState extends State<MyApp> {
                     textAlign: TextAlign.center,
                   );
                 },
-                itemCount: _kSampleItemCountDay,
+                itemCount: _samples[i].itemCount,
                 itemSpacing: 12,
               ),
-              Divider(
-                height: 12,
-              ),
-              FittedBox(
-                child: Text(
-                  "Hours:\n$_now to ${_now.add(_kSampleDurationToEndHour)}\n$_kSampleItemCountHour items",
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              HorizontalDatePicker(
-                begin: _now,
-                end: _now.add(_kSampleDurationToEndHour),
-                selected: selected1,
-                onSelected: (item) {
-                  setState(() {
-                    selected1 = item;
-                  });
-                },
-                itemBuilder: (DateTime itemValue, DateTime? selected) {
-                  var isSelected =
-                      selected?.difference(itemValue).inMilliseconds == 0;
-                  return Text(
-                    itemValue.formatted(pattern: "EEE\ndd/MM\nHH:mm:ss"),
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : Colors.black54,
-                      fontSize: 12,
-                    ),
-                    textAlign: TextAlign.center,
-                  );
-                },
-                itemCount: _kSampleItemCountHour,
-                itemSpacing: 12,
-              ),
-              Divider(
-                height: 12,
-              ),
-              FittedBox(
-                child: Text(
-                  "Minutes:\n$_now to ${_now.add(_kSampleDurationToEndMinute)}\n$_kSampleItemCountMinute items",
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              HorizontalDatePicker(
-                begin: _now,
-                end: _now.add(_kSampleDurationToEndMinute),
-                selected: selected2,
-                onSelected: (item) {
-                  setState(() {
-                    selected2 = item;
-                  });
-                },
-                itemBuilder: (DateTime itemValue, DateTime? selected) {
-                  var isSelected =
-                      selected?.difference(itemValue).inMilliseconds == 0;
-                  return Text(
-                    itemValue.formatted(pattern: "EEE\ndd/MM\nHH:mm:ss"),
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : Colors.black54,
-                      fontSize: 12,
-                    ),
-                    textAlign: TextAlign.center,
-                  );
-                },
-                itemCount: _kSampleItemCountMinute,
-                itemSpacing: 12,
-              ),
-              Divider(
-                height: 12,
-              ),
-              FittedBox(
-                child: Text(
-                  "Seconds:\n$_now to ${_now.add(_kSampleDurationToEndSecond)}\n$_kSampleItemCountSecond items",
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              HorizontalDatePicker(
-                begin: _now,
-                end: _now.add(_kSampleDurationToEndSecond),
-                selected: selected3,
-                onSelected: (item) {
-                  setState(() {
-                    selected3 = item;
-                  });
-                },
-                itemBuilder: (DateTime itemValue, DateTime? selected) {
-                  var isSelected =
-                      selected?.difference(itemValue).inMilliseconds == 0;
-                  return Text(
-                    itemValue.formatted(pattern: "EEE\ndd/MM\nHH:mm:ss"),
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : Colors.black54,
-                      fontSize: 12,
-                    ),
-                    textAlign: TextAlign.center,
-                  );
-                },
-                itemCount: _kSampleItemCountSecond,
-                itemSpacing: 12,
-              ),
+              const Divider(height: 12),
             ],
-          ),
+          ],
         ),
       ),
     );
