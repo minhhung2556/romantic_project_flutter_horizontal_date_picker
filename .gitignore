@@ -72,3 +72,7 @@ build/
 !**/ios/**/default.mode2v3
 !**/ios/**/default.pbxuser
 !**/ios/**/default.perspectivev3
+
+# Lockfiles are not tracked for packages
+pubspec.lock
+example/pubspec.lock
