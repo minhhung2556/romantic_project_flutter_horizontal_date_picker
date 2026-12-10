@@ -1,88 +1,86 @@
-# Flutter Horizontal Date Picker
+# Romantic Project - Flutter Horizontal Date Picker
 
-A Flutter package to create a Horizontal Date Picker. It will be useful for your awesome app.
+A horizontally scrolling date picker that splits any time range into days, hours, minutes or seconds.
 
 ![Demo](./demo.gif)
 
-### Example
+## Features
 
-It supports you can create a DatePicker with flexible count of items from [begin] to [end] by [itemCount].
-By [itemCount] its can split into days, hours, minutes, seconds, that makes you can use this widget in many situations.
+- **Any time step:** pick `begin`, `end` and `itemCount`, and the items are spread evenly between them (days, hours, minutes, seconds or anything else).
+- **Your own items:** each item is any widget returned by `itemBuilder`.
+- **Auto focus:** the selected item is animated to the center of the list.
+- **Date helpers:** `DateTime.formatted()` and `DateTime.to000000` extensions, backed by `intl`.
+
+## Usage samples
+
+The [example](https://pub.dev/packages/flutter_horizontal_date_picker/example) shows four pickers (days, hours, minutes, seconds). The samples below cover options that the example does not show.
+
+**Keep the scroll position when the selection changes**
 
 ```dart
-import 'package:flutter_horizontal_date_picker/flutter_horizontal_date_picker.dart';
-
-class _MyHomePageState extends State<MyHomePage> {
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-	    child: Column(
-	      children: [
-	        HorizontalDatePicker(
-                begin: DateTime.now(),
-                end: DateTime.now().add(Duration(days: 40)),
-                selected: DateTime.now(),
-                onSelected: (item) {
-                  //TODO something
-                },
-                itemBuilder: (DateTime itemValue, DateTime? selected) {
-                  var isSelected =
-                      selected?.difference(itemValue).inMilliseconds == 0;
-                  return Text(
-                    itemValue.formatted(pattern: "EEE\ndd/MM\nHH:mm:ss"),
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : Colors.black54,
-                      fontSize: 12,
-                    ),
-                    textAlign: TextAlign.center,
-                  );
-                },
-                itemCount: 40,
-                itemSpacing: 12,
-            ),
-	      ],
-	    ),
-    );
-  }
-}
+HorizontalDatePicker(
+  begin: DateTime(2026, 1, 1),
+  end: DateTime(2026, 2, 1),
+  itemCount: 31,
+  needFocus: false,
+  selected: selected,
+  onSelected: (value) => setState(() => selected = value),
+  itemBuilder: (value, selected) => Text(value.formatted(pattern: 'dd')),
+)
 ```
 
-### Development environment
+**Change the size, spacing and colors**
+
+```dart
+HorizontalDatePicker(
+  begin: DateTime(2026, 1, 1),
+  end: DateTime(2026, 2, 1),
+  itemCount: 31,
+  itemWidth: 64,
+  itemHeight: 72,
+  itemSpacing: 8,
+  selectedColor: Colors.teal,
+  unSelectedColor: Colors.grey.shade200,
+  focusAnimationCurve: Curves.easeOut,
+  focusAnimationDuration: const Duration(milliseconds: 400),
+  selected: selected,
+  onSelected: (value) => setState(() => selected = value),
+  itemBuilder: (value, selected) => Text(value.formatted(pattern: 'EEE\ndd')),
+)
+```
+
+## Customization
+
+`HorizontalDatePicker`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `begin` | `DateTime` | required | The first date of the list. |
+| `end` | `DateTime` | required | The date the list ends at. |
+| `itemCount` | `int` | required | The total number of items. The step between two items is `(end - begin) / itemCount`. |
+| `itemBuilder` | `Widget Function(DateTime itemValue, DateTime? selected)` | required | Builds the content of an item. |
+| `selected` | `DateTime?` | `null` | The selected date. `null` selects nothing. |
+| `onSelected` | `void Function(DateTime selected)?` | `null` | Called with the value of the pressed item. |
+| `needFocus` | `bool` | `true` | Scrolls the selected item to the center of the list. |
+| `itemWidth` | `double` | `55` | Width of an item. |
+| `itemHeight` | `double` | `55` | Height of an item and of the whole widget. |
+| `itemSpacing` | `double` | `0` | Spacing between items. |
+| `selectedColor` | `Color` | `Colors.orangeAccent` | Background color of the selected item. |
+| `unSelectedColor` | `Color` | `Colors.white` | Background color of the other items. |
+| `focusAnimationCurve` | `Curve` | `Curves.elasticOut` | Curve of the focus animation. |
+| `focusAnimationDuration` | `Duration` | `200 ms` | Duration of the focus animation. |
+
+`DateTime` extensions
+
+| Member | Description |
+|---|---|
+| `formatted({String pattern = 'dd/MM'})` | Formats the date in local time with an `intl` pattern. Returns an empty string if the pattern is invalid. |
+| `to000000` | The same date at 00:00:00. |
+
+## Development environment
 
 ```
-[✓] Flutter (Channel stable, 3.0.1, on macOS 12.3.1 21E258 darwin-x64, locale en-VN)
-    • Flutter version 3.0.1 at ~/fvm/versions/stable
-    • Upstream repository https://github.com/flutter/flutter.git
-    • Framework revision fb57da5f94 (5 days ago), 2022-05-19 15:50:29 -0700
-    • Engine revision caaafc5604
-    • Dart version 2.17.1
-    • DevTools version 2.12.2
-
-[✓] Android toolchain - develop for Android devices (Android SDK version 30.0.3)
-    • Android SDK at ~/Library/Android/sdk
-    • Platform android-31, build-tools 30.0.3
-    • ANDROID_HOME = ~/Library/Android/sdk
-    • ANDROID_SDK_ROOT = ~/Library/Android/sdk
-    • Java binary at: /Applications/Android Studio.app/Contents/jre/Contents/Home/bin/java
-    • Java version OpenJDK Runtime Environment (build 11.0.12+0-b1504.28-7817840)
-    • All Android licenses accepted.
-
-[✓] Xcode - develop for iOS and macOS (Xcode 13.3.1)
-    • Xcode at /Applications/Xcode.app/Contents/Developer
-    • CocoaPods version 1.11.3
-
-[✓] Chrome - develop for the web
-    • Chrome at /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
-
-[✓] Android Studio (version 2021.2)
-    • Android Studio at /Applications/Android Studio.app/Contents
-    • Flutter plugin can be installed from:
-      🔨 https://plugins.jetbrains.com/plugin/9212-flutter
-    • Dart plugin can be installed from:
-      🔨 https://plugins.jetbrains.com/plugin/6351-dart
-    • Java version OpenJDK Runtime Environment (build 11.0.12+0-b1504.28-7817840)
-
-[✓] VS Code (version 1.67.2)
-    • VS Code at /Applications/Visual Studio Code.app/Contents
-    • Flutter extension version 3.40.0
+Flutter 3.50.1 (channel stable), Dart 3.14.0
 ```
+
+Requires Flutter >= 3.47.0. This package uses [`material_ui`](https://pub.dev/packages/material_ui) instead of `package:flutter/material.dart`. If your app still imports `package:flutter/material.dart`, see the [migration guide](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui).
