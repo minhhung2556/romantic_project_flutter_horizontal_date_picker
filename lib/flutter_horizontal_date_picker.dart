@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
+/// A horizontally scrolling list of date items.
+///
 /// {@tool snippet}
 /// This is a sample of a [HorizontalDatePicker] widget.
 /// It supports you can create a DatePicker with flexible count of items from [begin] to [end] by [itemCount].
@@ -31,38 +33,55 @@ import 'package:intl/intl.dart';
 /// ```
 /// {@end-tool}
 class HorizontalDatePicker extends StatefulWidget {
+  /// The first [DateTime] of the list.
   final DateTime begin;
+
+  /// The [DateTime] that the list ends at.
   final DateTime end;
+
+  /// The currently selected [DateTime], or `null` if nothing is selected.
   final DateTime? selected;
-  final Function(DateTime selected)? onSelected;
+
+  /// Called when the user presses an item, with the value of that item.
+  final void Function(DateTime selected)? onSelected;
+
+  /// The width of a date item.
   final double itemWidth;
+
+  /// The height of a date item, and of the whole widget.
   final double itemHeight;
+
+  /// The spacing between date items.
   final double itemSpacing;
+
+  /// The background color of the selected item.
   final Color selectedColor;
+
+  /// The background color of the unselected items.
   final Color unSelectedColor;
+
+  /// Builds the content of a date item from its value and the current
+  /// selection.
   final Widget Function(DateTime itemValue, DateTime? selected) itemBuilder;
+
+  /// The total number of items. It is used to calculate the duration (step)
+  /// between two consecutive items.
   final int itemCount;
+
+  /// If true (default), the selected item is scrolled to the center of the
+  /// list.
   final bool needFocus;
+
+  /// The curve of the animation used when [needFocus] is true.
   final Curve focusAnimationCurve;
+
+  /// The duration of the animation used when [needFocus] is true.
   final Duration focusAnimationDuration;
 
-  /// * [begin] is the begin DateTime.
-  /// * [end] is the end DateTime.
-  /// * [selected] is the selected DateTime.
-  /// * [needFocus] if true {default} the selected item will be scrolled to the center of ListView.
-  /// * [itemHeight] is height of date item, whole this widget also.
-  /// * [itemWidth] is width of date item.
-  /// * [itemSpacing] is the spacing between date items.
-  /// * [onSelected] is the callback when users are pressed on an item.
-  /// * [selectedColor] is the background color of selected item.
-  /// * [unSelectedColor] is the background color of unselected item.
-  /// * [itemBuilder] is the function that create the date items.
-  /// * [itemCount] is total of items, it's used to calculate how many duration (step) between every item.
-  /// * [focusAnimationCurve] use for animation when [needFocus] is true.
-  /// * [focusAnimationDuration] use for animation when [needFocus] is true.
-
+  /// Creates a horizontal date picker with [itemCount] items spread evenly
+  /// from [begin] to [end].
   const HorizontalDatePicker({
-    Key? key,
+    super.key,
     required this.begin,
     required this.end,
     this.selected,
@@ -77,10 +96,10 @@ class HorizontalDatePicker extends StatefulWidget {
     required this.itemCount,
     this.focusAnimationCurve = Curves.elasticOut,
     this.focusAnimationDuration = const Duration(milliseconds: 200),
-  }) : super(key: key);
+  });
 
   @override
-  _HorizontalDatePickerState createState() => _HorizontalDatePickerState();
+  State<HorizontalDatePicker> createState() => _HorizontalDatePickerState();
 }
 
 class _HorizontalDatePickerState extends State<HorizontalDatePicker> {
@@ -89,31 +108,27 @@ class _HorizontalDatePickerState extends State<HorizontalDatePicker> {
 
   @override
   void initState() {
-    _checkParameters();
-    _focusSelected(_getSelectedIndex());
     super.initState();
+    _updateStep();
+    _focusSelected(_getSelectedIndex());
   }
 
-  void _checkParameters() {
+  void _updateStep() {
     _step = Duration(
         milliseconds: widget.end.difference(widget.begin).inMilliseconds ~/
             widget.itemCount);
-    debugPrint(
-        '_HorizontalDatePickerState._checkParameters: step=${_step.inMilliseconds}');
   }
 
   @override
   void didUpdateWidget(HorizontalDatePicker oldWidget) {
-    _checkParameters();
+    super.didUpdateWidget(oldWidget);
+    _updateStep();
 
     if (oldWidget.selected != widget.selected) {
-      setState(() {
-        WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-          _focusSelected(_getSelectedIndex());
-        });
+      WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+        if (mounted) _focusSelected(_getSelectedIndex());
       });
     }
-    super.didUpdateWidget(oldWidget);
   }
 
   @override
@@ -124,7 +139,7 @@ class _HorizontalDatePickerState extends State<HorizontalDatePicker> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       height: widget.itemHeight,
       child: ListView.builder(
         controller: _scrollController,
@@ -132,7 +147,7 @@ class _HorizontalDatePickerState extends State<HorizontalDatePicker> {
         itemBuilder: (context, index) {
           final itemValue = widget.begin.add(_step * index);
           final bool isSelected =
-              widget.selected == null ? false : _getSelectedIndex() == index;
+              widget.selected != null && _getSelectedIndex() == index;
           return FittedBox(
             child: Container(
               width: widget.itemWidth,
@@ -144,27 +159,20 @@ class _HorizontalDatePickerState extends State<HorizontalDatePicker> {
               color: isSelected ? widget.selectedColor : widget.unSelectedColor,
               child: ElevatedButton(
                 onPressed: () {
-                  debugPrint(
-                      '_HorizontalDatePickerState.onPressed: itemValue=$itemValue');
-                  setState(() {
-                    if (widget.onSelected != null)
-                      widget.onSelected!(itemValue);
-                  });
+                  widget.onSelected?.call(itemValue);
                 },
                 style: ButtonStyle(
-                  shape: MaterialStateProperty.all<OutlinedBorder>(
-                      RoundedRectangleBorder(
-                          // borderRadius: BorderRadius.circular(4),
-                          )),
+                  shape: WidgetStateProperty.all<OutlinedBorder>(
+                      const RoundedRectangleBorder()),
                   padding:
-                      MaterialStateProperty.all<EdgeInsets>(EdgeInsets.zero),
-                  elevation: MaterialStateProperty.all<double>(0.0),
+                      WidgetStateProperty.all<EdgeInsets>(EdgeInsets.zero),
+                  elevation: WidgetStateProperty.all<double>(0.0),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   backgroundColor:
-                      MaterialStateProperty.all<Color>(Colors.transparent),
+                      WidgetStateProperty.all<Color>(Colors.transparent),
                   overlayColor:
-                      MaterialStateProperty.all<Color>(widget.selectedColor),
-                  minimumSize: MaterialStateProperty.all<Size>(Size.zero),
+                      WidgetStateProperty.all<Color>(widget.selectedColor),
+                  minimumSize: WidgetStateProperty.all<Size>(Size.zero),
                 ),
                 child: widget.itemBuilder(itemValue, widget.selected),
               ),
@@ -177,20 +185,15 @@ class _HorizontalDatePickerState extends State<HorizontalDatePicker> {
   }
 
   int _getSelectedIndex() {
-    int result = -1;
-    if (widget.selected == null) return result;
-    // debugPrint(
-    //     '_HorizontalDatePickerState._getSelectedIndex: selected=${widget.selected}');
-    result = (widget.selected!.difference(widget.begin).inMilliseconds /
+    final selected = widget.selected;
+    if (selected == null) return -1;
+    return (selected.difference(widget.begin).inMilliseconds /
             _step.inMilliseconds)
         .round();
-    return result;
   }
 
   void _focusSelected(int index) {
-    debugPrint('_HorizontalDatePickerState._focusSelected: index=$index');
-
-    if (!widget.needFocus) return;
+    if (!mounted || !widget.needFocus) return;
     if (index < 0 || index >= widget.itemCount) return;
     if (_scrollController.hasClients) {
       final itemSpacing = widget.itemSpacing;
@@ -207,25 +210,27 @@ class _HorizontalDatePickerState extends State<HorizontalDatePicker> {
           duration: widget.focusAnimationDuration,
           curve: widget.focusAnimationCurve);
     } else {
-      /// sometime when initializing the scrollController have no client.
-      Future.delayed(Duration(milliseconds: 200))
+      // Sometimes the scroll controller has no client while initializing.
+      Future.delayed(const Duration(milliseconds: 200))
           .then((value) => _focusSelected(index));
     }
   }
 }
 
-/// A DateTime extension use for this for [HorizontalDatePicker]
+/// A [DateTime] extension used by [HorizontalDatePicker].
 extension HorizontalDatePickerDateTimeEx on DateTime {
-  /// convert to a date at 00:00:00
-  DateTime get to000000 => DateTime(this.year, this.month, this.day);
+  /// Converts to a date at 00:00:00.
+  DateTime get to000000 => DateTime(year, month, day);
 
-  /// format with [pattern]
+  /// Formats this date, in local time, with [pattern].
+  ///
+  /// Returns an empty string if [pattern] cannot be applied.
   String formatted({String pattern = 'dd/MM'}) {
     try {
       final f = DateFormat(pattern);
-      return f.format(this.toLocal());
+      return f.format(toLocal());
     } catch (e) {
-      debugPrint('_DateTimeEx.formatted: $e');
+      debugPrint('HorizontalDatePickerDateTimeEx.formatted: $e');
       return '';
     }
   }
